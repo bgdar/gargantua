@@ -1,0 +1,173 @@
+:root {
+  /* ------------ Spesifik Warna Latar & Grid -------------- */
+  --background-space: #050508;
+  --grid: rgba(38, 38, 58, 0.45);
+
+  /* ------------ Komponen Lubang Hitam (Singularity & Aura) -------------- */
+  --blackhole-shadow: #000000;
+  --blackhole-glow: #ff444414;
+  /* Tetap tanpa alpha agar bisa dikombinasikan dengan opacity di CSS */
+  --blackhole-ring-base: 255, 51, 51;
+
+  /* ------------ Teks & Informasi Grafis -------------- */
+  --hud-text: #d4d4d8;
+
+  /* ------------ Objek Planet & Inti -------------- */
+  --planet-blue: #3b82f6;
+  --planet-red: #ef4444;
+  --planet-green: #22c55e;
+
+  /* ------------ Latar Belakang Utama -------------- */
+  --hitam-antariksa: #050508;
+  --biru-deep-space: #0a0a16;
+  --hitam-pekat: #000000;
+
+  /* ------------ Kelompok Biru & Cyan (Gas Nebula / Komet) -------------- */
+  --biru: #3b82f6;
+  --biru-muda: #60a5fa;
+  --biru-neon: #00d2ff;
+  --cyan: #00ffff;
+  --aqua: #22d3ee;
+
+  /* ------------ Kelompok Kuning & Emas (Bintang Kurcaci / Radiasi) -------------- */
+  --kuning: #fbbf24;
+  --kuning-neon: #fef08a;
+  --emas: #f59e0b;
+  --kuning-pucat: #fde047;
+  --kuning-bintang: #ffdc64cc;
+
+  /* ------------ Kelompok Abu-Abu (Asteroid / Debu Kosmik / HUD) -------------- */
+  --abu-abu: #9ca3af;
+  --abu-abu-gelap: #4b5563;
+  --abu-abu-terang: #e5e7eb;
+  --perak: #cbd5e1;
+
+  /* ------------ Kelompok Merah & Oranye (Supernova / Raksasa Merah) -------------- */
+  --merah: #ef4444;
+  --merah-neon: #ff3333;
+  --merah-marun: #991b1b;
+  --merah-nebula: #ef444426;
+  --oranye: #f97316;
+  --oranye-neon: #ff6b00;
+  --oranye-akresi: #ff6e1e66;
+
+  /* ------------ Kelompok Hijau (Aurora Borealis / Radiasi Plasma) -------------- */
+  --hijau: #22c55e;
+  --hijau-neon: #4ade80;
+  --emerald: #10b981;
+  --hijau-toska: #2dd4bf;
+
+  /* ------------ Kelompok Ungu & Magenta (Deep Nebula / Dark Matter) -------------- */
+  --ungu: #a855f7;
+  --ungu-neon: #bf5af2;
+  --ungu-gelap: #6b21a8;
+  --magenta: #d946ef;
+  --merah-muda: #ec4899;
+
+  /* ------------ Kelompok Putih (Cahaya Bintang / Teks Grafik) -------------- */
+  --putih-bintang: #ffffff;
+  --putih-pudar: #d4d4d8;
+  --putih-tulang: #f4f4f5;
+  --putih-silau: #ffffff;
+}
+body {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+/*  Atur global box-sizing agar padding tidak menambah ukuran elemen */
+* {
+  box-sizing: border-box;
+}
+
+main#container {
+  width: 100vw;
+  height: 100vh;
+
+  display: grid;
+  /* Menentukan ukuran grid (2.5% - 95% - 2.5%) */
+  grid-template-columns: 2.5% 95% 2.5%;
+  grid-template-rows: 2.5% 95% 2.5%;
+
+  grid-template-areas:
+    "top top top"
+    "left center right"
+    "down down down";
+}
+
+canvas {
+  /* Mencegah teks di sekitar atau di dalam canvas terseleksi */
+
+  /* ini sudah di atur di grid area  */
+  /* width: 100vw; */
+  /* height: 100%; */
+
+  user-select: none;
+  -webkit-user-select: none; /* Untuk Safari */
+  -moz-user-select: none; /* Untuk Firefox */
+
+  /* Menghilangkan highlight biru saat ditekan di HP/Mobile */
+  -webkit-tap-highlight-color: transparent;
+
+  /* Mengubah kursor agar memberi petunjuk bahwa canvas bisa digeser */
+  cursor: grab;
+}
+
+canvas:active {
+  cursor: grabbing; /* Mengubah kursor saat mouse ditekan lama */
+}
+
+/*------------ untuk handle areanya di sini aja udah ----------- */
+
+div#top,
+div#left,
+div#right,
+div#down {
+  overflow: hidden;
+}
+
+/* --------- Top -------- */
+
+div#top {
+  grid-area: top;
+}
+
+div#left {
+  grid-area: left;
+}
+
+canvas#center {
+  grid-area: center;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+div#right {
+  grid-area: right;
+}
+
+div#down {
+  grid-area: down;
+}
+/*------------ untuk handle areanya di sini aja udah ----------- */
+
+div#top {
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+}
+
+div#right {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+div#down button#add {
+  padding: 10px;
+}
+
+

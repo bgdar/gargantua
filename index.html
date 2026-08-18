@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/balck_hole.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>gargantua</title>
+  </head>
+  <body>
+    <main id="container">
+      <div id="top">
+        <!-- lihat daftar keys yg bsia di gunakan -->
+        <button type="button" id="btn-keys">Keys</button>
+
+        <div id="planet">
+          <button type="button" id="add-planet">add planet</button>
+        </div>
+      </div>
+
+      <div id="left"></div>
+      <canvas id="center">
+        <!-- gargantula / simulasi di handle di sini  -->
+      </canvas>
+      <div id="right"></div>
+
+      <div id="down">
+        <div id="proton">
+          <button type="button">tembak proton</button>
+        </div>
+      </div>
+    </main>
+
+    <!-- --------- other   popup  -------- -->
+    <!-- Popup Kontrol Sistem -->
+    <div id="keys-container" class="keys-panel hidden">
+      <div class="panel-header">
+        <h3>SYSTEM FLIGHT CONTROLS</h3>
+      </div>
+
+      <div class="keys-grid">
+        <div class="key-item">
+          <kbd>R</kbd>
+          <span>Resize Windows</span>
+        </div>
+        <div class="key-item">
+          <kbd>P</kbd>
+          <span>Spawn Proton</span>
+        </div>
+        <hr class="panel-divider" />
+        <div class="key-item">
+          <kbd>W</kbd>
+          <span>Gerak Proton Naik (+Y)</span>
+        </div>
+        <div class="key-item">
+          <kbd>S</kbd>
+          <span>Gerak Proton Turun (-Y)</span>
+        </div>
+        <div class="key-item">
+          <kbd>A</kbd>
+          <span>Mundur Horizontal (-X)</span>
+        </div>
+        <div class="key-item">
+          <kbd>D</kbd>
+          <span>Maju Horizontal (+X)</span>
+        </div>
+        <div class="key-item">
+          <kbd class="wide-key">Shift</kbd>
+          <span>Maju Kedalaman (+Z)</span>
+        </div>
+        <div class="key-item">
+          <kbd class="wide-key">Ctrl</kbd>
+          <span>Mundur Kedalaman (-Z)</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pop-up Modal (Secara bawaan tersembunyi dengan class 'hidden') -->
+    <div id="planet-modal" class="modal-overlay hidden">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2>ORBITAL OBJECT CONFIGURATOR</h2>
+          <button type="button" id="close-modal" class="btn-close">
+            &times;
+          </button>
+        </div>
+        <form id="planet-form">
+          <div class="form-group">
+            <label for="planet-name">Planet Name</label>
+            <input
+              type="text"
+              id="planet-name"
+              placeholder="e.g., Kepler-22b"
+              required
+            />
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="planet-mass">Mass (M)</label>
+              <input
+                type="number"
+                id="planet-mass"
+                step="any"
+                value="1"
+                required
+              />
+            </div>
+            <div class="form-group">
+              <label for="planet-radius">Radius (R)</label>
+              <input
+                type="number"
+                id="planet-radius"
+                step="any"
+                value="5"
+                required
+              />
+            </div>
+          </div>
+          <label class="section-label">Initial Coordinates (3D Space)</label>
+          <div class="form-grid-3">
+            <div class="form-group">
+              <label for="pos-x">X Position</label>
+              <input type="number" id="pos-x" step="any" value="100" required />
+            </div>
+            <div class="form-group">
+              <label for="pos-y">Y Position</label>
+              <input type="number" id="pos-y" step="any" value="0" required />
+            </div>
+            <div class="form-group">
+              <label for="pos-z">Z Position</label>
+              <input type="number" id="pos-z" step="any" value="0" required />
+            </div>
+          </div>
+          <label class="section-label">Velocity Vector (Orbit Speed)</label>
+          <div class="form-grid-3">
+            <div class="form-group">
+              <label for="vel-x">V_X</label>
+              <input type="number" id="vel-x" step="any" value="0" required />
+            </div>
+            <div class="form-group">
+              <label for="vel-y">V_Y</label>
+              <input type="number" id="vel-y" step="any" value="5" required />
+            </div>
+            <div class="form-group">
+              <label for="vel-z">V_Z</label>
+              <input type="number" id="vel-z" step="any" value="0" required />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="planet-color">Aesthetic Color Palette</label>
+            <select id="planet-color">
+              <option value="#3b82f6" style="color: #3b82f6">
+                ● Planet Blue
+              </option>
+              <option value="#ef4444" style="color: #ef4444">
+                ● Planet Red
+              </option>
+              <option value="#22c55e" style="color: #22c55e">
+                ● Planet Green
+              </option>
+              <option value="#fbbf24" style="color: #fbbf24">
+                ● Golden Star
+              </option>
+              <option value="#a855f7" style="color: #a855f7">
+                ● Purple Exoplanet
+              </option>
+              <option value="#00ffff" style="color: #00ffff">
+                ● Cyan Gas Giant
+              </option>
+            </select>
+          </div>
+          <button type="submit" class="btn-submit">
+            LAUNCH OBJECT INTO ORBIT
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

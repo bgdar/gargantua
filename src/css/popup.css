@@ -1,0 +1,297 @@
+:root {
+  /* ------------ Spesifik Warna Latar & Grid -------------- */
+  --background-space: #050508;
+  --grid: rgba(38, 38, 58, 0.45);
+
+  /* ------------ Komponen Lubang Hitam (Singularity & Aura) -------------- */
+  --blackhole-shadow: #000000;
+  --blackhole-glow: #ff444414;
+  /* Tetap tanpa alpha agar bisa dikombinasikan dengan opacity di CSS */
+  --blackhole-ring-base: 255, 51, 51;
+
+  /* ------------ Teks & Informasi Grafis -------------- */
+  --hud-text: #d4d4d8;
+
+  /* ------------ Objek Planet & Inti -------------- */
+  --planet-blue: #3b82f6;
+  --planet-red: #ef4444;
+  --planet-green: #22c55e;
+
+  /* ------------ Latar Belakang Utama -------------- */
+  --hitam-antariksa: #050508;
+  --biru-deep-space: #0a0a16;
+  --hitam-pekat: #000000;
+
+  /* ------------ Kelompok Biru & Cyan (Gas Nebula / Komet) -------------- */
+  --biru: #3b82f6;
+  --biru-muda: #60a5fa;
+  --biru-neon: #00d2ff;
+  --cyan: #00ffff;
+  --aqua: #22d3ee;
+
+  /* ------------ Kelompok Kuning & Emas (Bintang Kurcaci / Radiasi) -------------- */
+  --kuning: #fbbf24;
+  --kuning-neon: #fef08a;
+  --emas: #f59e0b;
+  --kuning-pucat: #fde047;
+  --kuning-bintang: #ffdc64cc;
+
+  /* ------------ Kelompok Abu-Abu (Asteroid / Debu Kosmik / HUD) -------------- */
+  --abu-abu: #9ca3af;
+  --abu-abu-gelap: #4b5563;
+  --abu-abu-terang: #e5e7eb;
+  --perak: #cbd5e1;
+
+  /* ------------ Kelompok Merah & Oranye (Supernova / Raksasa Merah) -------------- */
+  --merah: #ef4444;
+  --merah-neon: #ff3333;
+  --merah-marun: #991b1b;
+  --merah-nebula: #ef444426;
+  --oranye: #f97316;
+  --oranye-neon: #ff6b00;
+  --oranye-akresi: #ff6e1e66;
+
+  /* ------------ Kelompok Hijau (Aurora Borealis / Radiasi Plasma) -------------- */
+  --hijau: #22c55e;
+  --hijau-neon: #4ade80;
+  --emerald: #10b981;
+  --hijau-toska: #2dd4bf;
+
+  /* ------------ Kelompok Ungu & Magenta (Deep Nebula / Dark Matter) -------------- */
+  --ungu: #a855f7;
+  --ungu-neon: #bf5af2;
+  --ungu-gelap: #6b21a8;
+  --magenta: #d946ef;
+  --merah-muda: #ec4899;
+
+  /* ------------ Kelompok Putih (Cahaya Bintang / Teks Grafik) -------------- */
+  --putih-bintang: #ffffff;
+  --putih-pudar: #d4d4d8;
+  --putih-tulang: #f4f4f5;
+  --putih-silau: #ffffff;
+}
+
+/* --- PANEL SHORTCUT KEYS --- */
+.keys-panel {
+  position: fixed;
+  top: 60px; /* Jarak aman di bawah div #top */
+  left: 2.5vw; /* Sejajar dengan batas kiri panggung grid kamu */
+  background: rgba(10, 10, 22, 0.85); /* biruDeepSpace transparan */
+  border: 1px solid rgba(38, 38, 58, 0.6); /* Warna grid */
+  border-radius: 6px;
+  padding: 15px;
+  width: 280px;
+  box-shadow: 0 4px 20px var(--hitam-antariksa);
+  font-family: monospace;
+  color: var(--putih-pudar); /* hudText */
+  z-index: 999;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  transition: all 0.2s ease-in-out;
+}
+
+
+/* Class untuk menyembunyikan panel */
+.keys-panel.hidden {
+  opacity: 0;
+  transform: translateY(-10px);
+  pointer-events: none;
+}
+
+.keys-panel  .panel-header h3 {
+  margin: 0 0 12px 0;
+  font-size: 0.85rem;
+  letter-spacing: 1.5px;
+  color: #00d2ff; /* biruNeon sebagai aksen sistem */
+  border-bottom: 1px solid rgba(38, 38, 58, 0.45);
+  padding-bottom: 6px;
+}
+
+.keys-panel  .keys-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.keys-panel  .key-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.8rem;
+}
+
+.keys-panel  .key-item span {
+  color: #9ca3af; /* abuAbu pudar untuk deskripsi fungsi */
+  text-align: right;
+}
+
+/* Desain tombol keyboard retro-futuristik */
+.keys-panel kbd {
+  background: #050508; /* hitamAntariksa */
+  color: #ffffff;
+  border: 1px solid rgba(38, 38, 58, 1);
+  border-bottom: 3px solid rgba(38, 38, 58, 1); /* Efek ketebalan tombol */
+  border-radius: 4px;
+  padding: 3px 8px;
+  font-size: 0.75rem;
+  font-weight: bold;
+  text-transform: uppercase;
+  min-width: 24px;
+  text-align: center;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+}
+
+.keys-panel kbd.wide-key {
+  min-width: 55px; /* Ruang lebih luas untuk Shift & Ctrl */
+}
+
+.keys-panel .panel-divider {
+  border: none;
+  border-top: 1px dashed rgba(38, 38, 58, 0.4);
+  margin: 4px 0;
+}
+
+/* --- MODAL POPUP STYLES --- */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: rgba(5, 5, 8, 0.7); /* BackgroundSpace dengan alpha */
+  backdrop-filter: blur(6px); /* Efek blur kaca bioskop */
+  -webkit-backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999; /* Pastikan di atas segalanya */
+  transition: opacity 0.25s ease;
+}
+
+/* Sembunyikan Pop-up */
+.modal-overlay.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+#planet-modal .modal-content {
+  background: rgba(10, 10, 22, 0.85); /* Berbasis biruDeepSpace transparan */
+  border: 1px solid rgba(38, 38, 58, 0.6); /* Menggunakan warna grid */
+  border-radius: 8px;
+  width: 90%;
+  max-width: 420px;
+  padding: 20px;
+  box-shadow: 0 4px 12px var(--perak);
+  color: #d4d4d8; /* hudText */
+  font-family: monospace; /* Khas radar / komputer sains */
+}
+
+#planet-modal .modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid rgba(38, 38, 58, 0.45);
+  padding-bottom: 10px;
+  margin-bottom: 15px;
+}
+
+#planet-modal .modal-header h2 {
+  font-size: 1.1rem;
+  margin: 0;
+  letter-spacing: 1px;
+  color: var(--abu-abu-terang); 
+}
+
+#planet-modal .btn-close {
+  background: none;
+  border: none;
+  color: #9ca3af;
+  font-size: 1.5rem;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+
+#planet-modal .btn-close:hover {
+  color: var(--abu-abu-gelap); /* Berubah merah saat hover */
+}
+
+/* Form Styles */
+#planet-modal .form-group {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 12px;
+}
+
+#planet-modal .form-row,.form-grid-3 {
+  display: grid;
+  gap: 10px;
+}
+#planet-modal .form-row {
+  grid-template-columns: 1fr 1fr;
+}
+#planet-modal .form-grid-3 {
+  grid-template-columns: 1fr 1fr 1fr;
+}
+
+#planet-modal label {
+  font-size: 0.75rem;
+  color: #9ca3af; /* abuAbu */
+  margin-bottom: 4px;
+  text-transform: uppercase;
+}
+
+#planet-modal .section-label {
+  display: block;
+  font-size: 0.7rem;
+  color: var(--putih-pudar); /* Warna emas untuk judul sub-kategori */
+  margin: 10px 0 6px 0;
+  border-left: 2px solid var(--putih-bintang);
+  padding-left: 5px;
+}
+
+/* Mendesain Input & Select bergaya terminal */
+#planet-modal input[type="text"],
+#planet-modal input[type="number"],
+#planet-modal select {
+  background: #050508;
+  border: 1px solid rgba(38, 38, 58, 0.8);
+  padding: 8px;
+  color: #ffffff;
+  border-radius: 4px;
+  font-family: monospace;
+  font-size: 0.85rem;
+}
+
+#planet-modal input:focus,
+#planet-modal select:focus {
+  outline: none;
+  border-color: var(--abu-abu);
+  box-shadow: 0 4px 12px var(--perak);
+
+}
+
+#planet-modal .btn-subt {
+  width: 100%;
+  background: linear-gradient(135deg, var(--abu-abu-gelap) 0%, var(--abu-abu-terang) 100%);
+  border: none;
+  padding: 12px;
+  color: var(--putih-silau);
+  font-weight: bold;
+  font-family: monospace;
+  border-radius: 4px;
+  margin-top: 15px;
+  cursor: pointer;
+  letter-spacing: 1px;
+  box-shadow: 0 4px 12px var(--perak);
+  transition:
+    transform 0.1s,
+    opacity 0.2s;
+}
+
+#planet-modal btn-submit:hover {
+  opacity: 0.9;
+}
+
+
+#planet-modal .btn-submit:active {
+  transform: scale(0.98);
+}
