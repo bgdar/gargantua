@@ -113,10 +113,34 @@ canvas {
 
   /* Mengubah kursor agar memberi petunjuk bahwa canvas bisa digeser */
   cursor: grab;
+
+  will-change: transform;
+  transform: translateZ(0); /* Promosikan Canvas ke GPU layer khusus */
+  touch-action: none; /* Matikan gesture scroll/zoom bawaan browser */
 }
 
 canvas:active {
   cursor: grabbing; /* Mengubah kursor saat mouse ditekan lama */
+}
+
+.hud-container {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none; /* Kursor menembus HUD langsung ke Canvas */
+}
+
+/* Aktifkan kembali khusus untuk tombol & input */
+.hud-container button,
+.hud-container select,
+.hud-container input {
+  pointer-events: auto;
+}
+
+#ui-panel {
+  contain: layout style paint; /* Mengunci render UI hanya di dalam kotaknya sendiri */
 }
 
 /*------------ untuk handle areanya di sini aja udah ----------- */
@@ -150,6 +174,9 @@ div#right {
 }
 
 div#down {
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
   grid-area: down;
 }
 /*------------ untuk handle areanya di sini aja udah ----------- */
@@ -170,4 +197,112 @@ div#down button#add {
   padding: 10px;
 }
 
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: rgba(0, 0, 0, 0.7);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+  will-change: opacity;
+}
 
+/* Sembunyikan Modal */
+.modal-overlay.hidden {
+  display: none !important;
+}
+
+/* Kotak Modal Popup */
+.modal-content {
+  background-color: #0f172a;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  width: 90%;
+  max-width: 480px;
+  max-height: 80vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+  contain: content; /* Isolasi layout & render dari Canvas */
+  color: #f8fafc;
+  font-family: monospace;
+}
+
+.modal-header {
+  padding: 12px 16px;
+  border-bottom: 1px solid #334155;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.modal-header h2 {
+  margin: 0;
+  font-size: 15px;
+  color: #38bdf8;
+}
+
+.btn-close {
+  background: none;
+  border: none;
+  color: #94a3b8;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+/* Area Scrollable Log List */
+.modal-body {
+  padding: 12px;
+  overflow-y: auto;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Desain per-Item Log */
+.history-item {
+  background-color: #1e293b;
+  padding: 8px 12px;
+  border-radius: 4px;
+  font-size: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-left: 3px solid #3b82f6;
+}
+
+.history-item.blackhole {
+  border-left-color: #ef4444;
+}
+.history-item.collision {
+  border-left-color: #f59e0b;
+}
+
+.history-time {
+  color: #64748b;
+  font-size: 10px;
+}
+
+.modal-footer {
+  padding: 10px 16px;
+  border-top: 1px solid #334155;
+  text-align: right;
+}
+
+.btn-secondary {
+  background-color: #334155;
+  color: #f1f5f9;
+  border: none;
+  padding: 6px 12px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 11px;
+}
+.btn-secondary:hover {
+  background-color: #475569;
+}

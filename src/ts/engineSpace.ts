@@ -1,7 +1,7 @@
-import { ObjekMassa } from "./types";
-import type { Vector3D, Vector2D } from "./types";
-import { Konstanta } from "./types";
 import { linspace } from "./functions";
+import { Konstanta } from "./konstan";
+import { ObjekMassa } from "./konstan";
+import type { Vector3D, Vector2D } from "./interface";
 
 export class EngineSpacetime {
   public objek_massa: ObjekMassa[] = [];
@@ -25,13 +25,14 @@ export class EngineSpacetime {
       const dy = y - obj.posisi.y;
       // Ditambah 0.35 sebagai softening factor agar tidak terjadi pembagian dengan nol
       const r = Math.sqrt(dx * dx + dy * dy + 0.35);
+
       z += -(Konstanta.G * obj.massa) / r;
     }
     return z;
   }
 
   /**
-   * Menggantikan potential_batch NumPy dengan memetakan array koordinat 2D
+   * memetakan array koordinat 2D
    */
   potential_batch(positions: Vector2D[]): number[] {
     return positions.map((p) => this.potential(p.x, p.y));
@@ -40,21 +41,28 @@ export class EngineSpacetime {
   /**
    * Menghitung gaya gravitasi dalam ruang 2D
    */
-  gravity_force(posisi: Vector2D): Vector2D {
+  gravity_force(posisi: Vector2D | Vector3D): Vector2D {
     const total: Vector2D = { x: 0, y: 0 };
 
     for (const obj of this.objek_massa) {
-      // direction = obj.posisi - posisi
       const dx = obj.posisi.x - posisi.x;
       const dy = obj.posisi.y - posisi.y;
 
-      const dist = Math.sqrt(dx * dx + dy * dy) + 0.15;
+      const distSq = dx * dx + dy * dy;
 
-      // Rumus fisika asli: direction / dist * (G * massa) / (dist^2)
-      const factor = (Konstanta.G * obj.massa) / (dist * dist * dist);
+      // Abaikan jika menghitung gaya terhadap dirinya sendiri
+      if (distSq < 1e-6) continue;
+
+      // Hitung jarak efektif menggunakan Gravitational Softening: sqrt(r² + ε²)
+      const distEff = Math.sqrt(distSq + Konstanta.EPSILON_SQ);
+
+      // Rumus fisika: F_skalar / distEff = (G * M) / (distEff³)
+      const factor = (Konstanta.G * obj.massa) / (distEff * distEff * distEff);
+
       total.x += dx * factor;
       total.y += dy * factor;
     }
+
     return total;
   }
 
@@ -93,23 +101,34 @@ export class EngineSpacetime {
     const space = linspace(-range_grid, range_grid, titik);
     const semua: Vector3D[][] = [];
 
-    // 1. Membuat garis-garis sejajar sumbu X
+    const BH_RADIUS = 1.8; // Radius visual Black Hole / Event Horizon
+
+    const processPoint = (x: number, y: number): Vector3D => {
+      const distToBH = Math.sqrt(x * x + y * y);
+      let zVal = this.potential(x, y) * Konstanta.VISUAL_Z_SCALE;
+
+      // JIKA TITIK ADA DI DALAM/DI BAWAH BLACK HOLE:
+      // Batasi kedalaman Z agar garis masuk secara halus ke belakang piringan hitam, tidak menembus acak
+      if (distToBH < BH_RADIUS) {
+        zVal = -4.0; // Kunci batas cekungan maksimum di area pusat
+      } else {
+        zVal = Math.max(-4.0, zVal);
+      }
+
+      return { x, y, z: zVal };
+    };
+
+    // Garis Horizontal
     for (const c of vals) {
       const line: Vector3D[] = [];
-      for (const xVal of space) {
-        const zVal = this.potential(xVal, c);
-        line.push({ x: xVal, y: c, z: zVal });
-      }
+      for (const xVal of space) line.push(processPoint(xVal, c));
       semua.push(line);
     }
 
-    //  Membuat garis-garis sejajar sumbu Y
+    // Garis Vertikal
     for (const c of vals) {
       const line: Vector3D[] = [];
-      for (const yVal of space) {
-        const zVal = this.potential(c, yVal);
-        line.push({ x: c, y: yVal, z: zVal });
-      }
+      for (const yVal of space) line.push(processPoint(c, yVal));
       semua.push(line);
     }
 
@@ -125,7 +144,6 @@ export class EngineSpacetime {
 
     for (let i = 0; i < this.objek_massa.length; i++) {
       const obj = this.objek_massa[i];
-
       // Energi Kinetik: 0.5 * m * (vx^2 + vy^2 + vz^2)
       const vSq =
         obj.velocity.x * obj.velocity.x +
@@ -154,30 +172,3 @@ export class EngineSpacetime {
     };
   }
 }
-
-// contoh penggunaan
-//const engine = new EngineSpacetime();
-// ... tambah objek black hole ke engine ...
-
-// function drawGrid(ctx: CanvasRenderingContext2D, kamera: Kamera3D) {
-//     const gridData = engine.generate_grid();
-//
-//     ctx.strokeStyle = "rgba(0, 150, 255, 0.2)"; // Warna grid tipis transparan
-//     ctx.lineWidth = 1;
-//
-//     for (const line of gridData) {
-//         if (line.length === 0) continue;
-//
-//         ctx.beginPath();
-//         // Proyeksikan titik awal dari garis lintasan ke koordinat 2D layar
-//         const startPos = kamera.proyeksi(line[0]);
-//         ctx.moveTo(startPos.x, startPos.y);
-//
-//         // Sambungkan sisa titik di dalam garis tersebut
-//         for (let i = 1; i < line.length; i++) {
-//             const pos = kamera.proyeksi(line[i]);
-//             ctx.lineTo(pos.x, pos.y);
-//         }
-//         ctx.stroke();
-//     }
-// }

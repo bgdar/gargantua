@@ -15,17 +15,37 @@
         <div id="planet">
           <button type="button" id="add-planet">add planet</button>
         </div>
+
+        <button id="history" type="button">History</button>
       </div>
 
       <div id="left"></div>
-      <canvas id="center">
+      <!--  tabindex="0" agar Canvas bisa menerima fokus Keyboard -->
+      <canvas id="center" tabindex="0">
         <!-- gargantula / simulasi di handle di sini  -->
       </canvas>
       <div id="right"></div>
 
       <div id="down">
         <div id="proton">
-          <button type="button">tembak proton</button>
+          <div id="proton-ctn">
+            <button type="button" id="tembak-proton">tembak proton</button>
+
+            <select id="proton-color">
+              <option value="#3b82f6" selected>Biru Cyan</option>
+              <option value="#ef4444">Merah Neon</option>
+              <option value="#22c55e">Hijau Neon</option>
+              <option value="#eab308">Kuning</option>
+              <option value="#a855f7">Ungu Light</option>
+              <option value="#ffffff">Putih</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="action">
+          <button id="btn-show-koordinat" type="button">
+            show koordinat grid
+          </button>
         </div>
       </div>
     </main>
@@ -46,6 +66,17 @@
           <kbd>P</kbd>
           <span>Spawn Proton</span>
         </div>
+        <div class="mouse-item">
+          <p>Right Click</p>
+          <span>Spawn Proton</span>
+        </div>
+
+        <hr class="planet-devider" />
+        <div class="key-item">
+          <kbd>1</kbd>
+          <span>Spanw Asteroid</span>
+        </div>
+
         <hr class="panel-divider" />
         <div class="key-item">
           <kbd>W</kbd>
@@ -75,15 +106,18 @@
     </div>
 
     <!-- Pop-up Modal (Secara bawaan tersembunyi dengan class 'hidden') -->
+    <!-- Pop-up Modal Khusus Planet -->
     <div id="planet-modal" class="modal-overlay hidden">
       <div class="modal-content">
         <div class="modal-header">
-          <h2>ORBITAL OBJECT CONFIGURATOR</h2>
+          <h2>ORBITAL OBJECT PLANET</h2>
           <button type="button" id="close-modal" class="btn-close">
             &times;
           </button>
         </div>
+
         <form id="planet-form">
+          <!-- Planet Name -->
           <div class="form-group">
             <label for="planet-name">Planet Name</label>
             <input
@@ -93,6 +127,8 @@
               required
             />
           </div>
+
+          <!-- Mass & Radius -->
           <div class="form-row">
             <div class="form-group">
               <label for="planet-mass">Mass (M)</label>
@@ -100,7 +136,8 @@
                 type="number"
                 id="planet-mass"
                 step="any"
-                value="1"
+                value="1.0"
+                min="0.1"
                 required
               />
             </div>
@@ -110,41 +147,40 @@
                 type="number"
                 id="planet-radius"
                 step="any"
-                value="5"
+                value="6"
+                min="1"
                 required
               />
             </div>
           </div>
-          <label class="section-label">Initial Coordinates (3D Space)</label>
-          <div class="form-grid-3">
+
+          <!-- Initial Coordinates 2D -->
+          <label class="section-label">Initial Coordinates (2D Space)</label>
+          <div class="form-grid-2">
             <div class="form-group">
-              <label for="pos-x">X Position</label>
-              <input type="number" id="pos-x" step="any" value="100" required />
+              <label for="pos-x">X Position (-9 s/d 9)</label>
+              <input type="number" id="pos-x" step="any" value="6.0" required />
             </div>
             <div class="form-group">
-              <label for="pos-y">Y Position</label>
-              <input type="number" id="pos-y" step="any" value="0" required />
-            </div>
-            <div class="form-group">
-              <label for="pos-z">Z Position</label>
-              <input type="number" id="pos-z" step="any" value="0" required />
+              <label for="pos-y">Y Position (-9 s/d 9)</label>
+              <input type="number" id="pos-y" step="any" value="0.0" required />
             </div>
           </div>
+
+          <!-- Velocity Vector 2D -->
           <label class="section-label">Velocity Vector (Orbit Speed)</label>
-          <div class="form-grid-3">
+          <div class="form-grid-2">
             <div class="form-group">
               <label for="vel-x">V_X</label>
-              <input type="number" id="vel-x" step="any" value="0" required />
+              <input type="number" id="vel-x" step="any" value="0.0" required />
             </div>
             <div class="form-group">
               <label for="vel-y">V_Y</label>
-              <input type="number" id="vel-y" step="any" value="5" required />
-            </div>
-            <div class="form-group">
-              <label for="vel-z">V_Z</label>
-              <input type="number" id="vel-z" step="any" value="0" required />
+              <input type="number" id="vel-y" step="any" value="0.0" required />
             </div>
           </div>
+
+          <!-- Color Palette -->
           <div class="form-group">
             <label for="planet-color">Aesthetic Color Palette</label>
             <select id="planet-color">
@@ -168,10 +204,33 @@
               </option>
             </select>
           </div>
+
           <button type="submit" class="btn-submit">
-            LAUNCH OBJECT INTO ORBIT
+            LAUNCH PLANET INTO ORBIT
           </button>
         </form>
+      </div>
+    </div>
+
+    <!-- Modal Popup History -->
+    <div id="modal-history" class="modal-overlay hidden">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2>Riwayat Kejadian Simulasi</h2>
+          <button type="button" id="btn-close-history" class="btn-close">
+            &times;
+          </button>
+        </div>
+
+        <div id="history-list" class="modal-body">
+          <!-- Item log akan di-inject oleh TypeScript di sini -->
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" id="btn-clear-history" class="btn-secondary">
+            Bersihkan Log
+          </button>
+        </div>
       </div>
     </div>
 

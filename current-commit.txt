@@ -1,0 +1,8 @@
+commit #2 , fix
+- fix : grid 
+- update : menggunakan data popup planet dan  pisahin di dom folder
+- fix  : pergerakan orbit Objeck
+- update : grid , tambah grid info 
+- fix : bentuk black hole yang lebih rapi dan memiliki radius 
+- add : tabrakan planet dan asteroid , 
+- add : animasi particler effect 

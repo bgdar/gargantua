@@ -1,44 +1,51 @@
+import type { Vector3D } from "./interface";
+
 export const Konstanta = {
-  G: 1.0,
-  GRID_RANGE: 14,
-  GRID_LINES: 34,
+  G: 1.0, // grafitasi
+  GRID_RANGE: 10.0,
+  GRID_LINES: 36,
   GRID_POINTS: 90,
+
   FPS: 16,
+
   BH_MASS: 18.0,
+  VISUAL_Z_SCALE: 0.4,
+
+  // Softening parameter (epsilon kuadrat) untuk mencegah gaya gravitasi meledak (tak terhingga)
+  // saat planet sangat dekat dengan singularity, tanpa merusak hukum 1/r² di jarak jauh.
+  EPSILON_SQ: 0.35,
+
+  // Memecah simulasi 1 frame menjadi 10 langkah kecil untuk akurasi orbit
+  SUB_STEPS: 10,
+
+  GM: function () {
+    return this.G * this.BH_MASS;
+  },
 
   DT_PLANET: 0.002,
   DT_PROTON: 0.008,
-
   MAX_TRAIL: 300,
-} as const; // <-- Mengunci nilai agar read-only dan tipenya literal
 
-// Buat interface untuk menggantikan np.ndarray (Vektor 3D)
-export interface Vector3D {
-  x: number;
-  y: number;
-  z: number;
-}
+  COLLISION_THRESHOLD: 0.5, // ambang tabrakan Ateroid
 
-export interface Vector2D {
-  x: number;
-  y: number;
-}
-
-
-export const LabelObjekMasa =  {
-  Bintang : "bintang",
-  Asteroit : "asteroit",
-  BlackHole : "BlackHole"
+  // Radius batas penyedotan Black Hole
+  EVENT_HORIZON: 1.0,
 } as const;
 
-// Setiap Objek punya Massa 
+export const LabelObjekMasa = {
+  Bintang: "bintang",
+  Asteroit: "asteroit",
+  BlackHole: "BlackHole",
+} as const;
+
+// Setiap Objek punya Massa
 export class ObjekMassa {
   // Array untuk menyimpan jejak posisi lawas (posisi 3D)
   public trail: Vector3D[] = [];
 
   constructor(
-    public name : string , // nama objek
-    public label : string , // label objek , misl binttang , asteroit , dll  
+    public name: string, // nama objek
+    public label: string, // label objek , misl binttang , asteroit , dll
 
     public posisi: Vector3D,
     public velocity: Vector3D,
