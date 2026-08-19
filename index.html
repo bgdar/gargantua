@@ -12,8 +12,13 @@
         <!-- lihat daftar keys yg bsia di gunakan -->
         <button type="button" id="btn-keys">Keys</button>
 
-        <div id="planet">
+        <div id="planet-cnt">
           <button type="button" id="add-planet">add planet</button>
+
+          <select id="deleted-planet">
+            <option value="tambah planet dahulu">-- Deleted Planet --</option>
+            <!-- ini daftar planet yang akan di masukan di js  -->
+          </select>
         </div>
 
         <button id="history" type="button">History</button>
@@ -27,25 +32,33 @@
       <div id="right"></div>
 
       <div id="down">
-        <div id="proton">
-          <div id="proton-ctn">
-            <button type="button" id="tembak-proton">tembak proton</button>
+        <div id="photon-cnt">
+          <button type="button" id="shoot-photon">shoot photon</button>
 
-            <select id="proton-color">
-              <option value="#3b82f6" selected>Biru Cyan</option>
-              <option value="#ef4444">Merah Neon</option>
-              <option value="#22c55e">Hijau Neon</option>
-              <option value="#eab308">Kuning</option>
-              <option value="#a855f7">Ungu Light</option>
-              <option value="#ffffff">Putih</option>
-            </select>
-          </div>
+          <select id="photon-color">
+            <option value="selected" disabled selected>Photon Color</option>
+            <option value="#3b82f6">Biru Cyan</option>
+            <option value="#ef4444">Merah Neon</option>
+            <option value="#22c55e">Hijau Neon</option>
+            <option value="#eab308">Kuning</option>
+            <option value="#a855f7">Ungu Light</option>
+            <option value="#ffffff">Putih</option>
+          </select>
         </div>
 
-        <div id="action">
+        <div id="action-cnt">
           <button id="btn-show-koordinat" type="button">
             show koordinat grid
           </button>
+
+          <select id="grid-color">
+            <option value="selected" disabled selected>Grid Color</option>
+            <option value="##e5e7eb">abu abu terang</option>
+            <option value="##9ca3af">abu abu</option>
+            <option value="#26263a73">grid</option>
+            <!-- samaai dengan warna antariksa -->
+            <option value="#050508">none</option>
+          </select>
         </div>
       </div>
     </main>
@@ -64,11 +77,7 @@
         </div>
         <div class="key-item">
           <kbd>P</kbd>
-          <span>Spawn Proton</span>
-        </div>
-        <div class="mouse-item">
-          <p>Right Click</p>
-          <span>Spawn Proton</span>
+          <span>Spawn photon</span>
         </div>
 
         <hr class="planet-devider" />
@@ -80,11 +89,11 @@
         <hr class="panel-divider" />
         <div class="key-item">
           <kbd>W</kbd>
-          <span>Gerak Proton Naik (+Y)</span>
+          <span>Gerak photon Naik (+Y)</span>
         </div>
         <div class="key-item">
           <kbd>S</kbd>
-          <span>Gerak Proton Turun (-Y)</span>
+          <span>Gerak photon Turun (-Y)</span>
         </div>
         <div class="key-item">
           <kbd>A</kbd>
@@ -94,6 +103,16 @@
           <kbd>D</kbd>
           <span>Maju Horizontal (+X)</span>
         </div>
+
+        <div class="mouse-item">
+          <kbd class="wide-key">Right</kbd>
+          <kbd class="wide-key">Click</kbd>
+          <span>Spawn photon</span>
+        </div>
+        <div class="key-item">
+          <kbd class="wide-key">Space</kbd>
+          <span>Stop</span>
+        </div>
         <div class="key-item">
           <kbd class="wide-key">Shift</kbd>
           <span>Maju Kedalaman (+Z)</span>
@@ -101,6 +120,28 @@
         <div class="key-item">
           <kbd class="wide-key">Ctrl</kbd>
           <span>Mundur Kedalaman (-Z)</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal Popup History -->
+    <div id="history-container" class="history-panel hidden">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2>Riwayat Kejadian Simulasi</h2>
+          <button type="button" id="btn-close-history" class="btn-close">
+            &times;
+          </button>
+        </div>
+
+        <div id="history-list" class="modal-body">
+          <!-- Item log akan di-inject oleh TypeScript di sini -->
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" id="btn-clear-history" class="btn-secondary">
+            Bersihkan Log
+          </button>
         </div>
       </div>
     </div>
@@ -209,28 +250,6 @@
             LAUNCH PLANET INTO ORBIT
           </button>
         </form>
-      </div>
-    </div>
-
-    <!-- Modal Popup History -->
-    <div id="modal-history" class="modal-overlay hidden">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h2>Riwayat Kejadian Simulasi</h2>
-          <button type="button" id="btn-close-history" class="btn-close">
-            &times;
-          </button>
-        </div>
-
-        <div id="history-list" class="modal-body">
-          <!-- Item log akan di-inject oleh TypeScript di sini -->
-        </div>
-
-        <div class="modal-footer">
-          <button type="button" id="btn-clear-history" class="btn-secondary">
-            Bersihkan Log
-          </button>
-        </div>
       </div>
     </div>
 

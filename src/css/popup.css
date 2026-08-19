@@ -71,12 +71,12 @@
   --putih-silau: #ffffff;
 }
 
-/* --- PANEL SHORTCUT KEYS --- */
+/* --- panel shortcut keys --- */
 .keys-panel {
   position: fixed;
   top: 60px; /* Jarak aman di bawah div #top */
   left: 2.5vw; /* Sejajar dengan batas kiri panggung grid kamu */
-  background: rgba(10, 10, 22, 0.85); /* biruDeepSpace transparan */
+  background: var(--biru-deep-space); /* biruDeepSpace transparan */
   border: 1px solid rgba(38, 38, 58, 0.6); /* Warna grid */
   border-radius: 6px;
   padding: 15px;
@@ -90,7 +90,6 @@
   transition: all 0.2s ease-in-out;
 }
 
-
 /* Class untuk menyembunyikan panel */
 .keys-panel.hidden {
   opacity: 0;
@@ -98,7 +97,7 @@
   pointer-events: none;
 }
 
-.keys-panel  .panel-header h3 {
+.keys-panel .panel-header h3 {
   margin: 0 0 12px 0;
   font-size: 0.85rem;
   letter-spacing: 1.5px;
@@ -107,19 +106,19 @@
   padding-bottom: 6px;
 }
 
-.keys-panel  .keys-grid {
+.keys-panel .keys-grid {
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
-.keys-panel  .key-item {
+.keys-panel .key-item {
   display: flex;
   align-items: center;
   justify-content: space-between;
   font-size: 0.8rem;
 }
 
-.keys-panel  .key-item span {
+.keys-panel .key-item span {
   color: #9ca3af; /* abuAbu pudar untuk deskripsi fungsi */
   text-align: right;
 }
@@ -150,7 +149,7 @@
   margin: 4px 0;
 }
 
-/* --- MODAL POPUP STYLES --- */
+/* --- modal popup styles --- */
 .modal-overlay {
   position: fixed;
   top: 0;
@@ -165,6 +164,8 @@
   justify-content: center;
   z-index: 9999; /* Pastikan di atas segalanya */
   transition: opacity 0.25s ease;
+
+  will-change: opacity;
 }
 
 /* Sembunyikan Pop-up */
@@ -174,15 +175,16 @@
 }
 
 #planet-modal .modal-content {
-  background: rgba(10, 10, 22, 0.85); /* Berbasis biruDeepSpace transparan */
-  border: 1px solid rgba(38, 38, 58, 0.6); /* Menggunakan warna grid */
+  background: var(--hitam-antariksa);
+
+  border: 1px solid rgba(38, 38, 58, 0.6);
   border-radius: 8px;
   width: 90%;
   max-width: 420px;
-  padding: 20px;
-  box-shadow: 0 4px 12px var(--perak);
-  color: #d4d4d8; /* hudText */
-  font-family: monospace; /* Khas radar / komputer sains */
+  padding: 24px; /* Padding disesuaikan */
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5); /* Shadow lebih halus bergaya fiksi ilmiah */
+  color: var(--hud-text);
+  font-family: monospace;
 }
 
 #planet-modal .modal-header {
@@ -190,108 +192,238 @@
   justify-content: space-between;
   align-items: center;
   border-bottom: 1px solid rgba(38, 38, 58, 0.45);
-  padding-bottom: 10px;
-  margin-bottom: 15px;
+  padding-bottom: 12px;
+  margin-bottom: 20px;
 }
 
 #planet-modal .modal-header h2 {
   font-size: 1.1rem;
   margin: 0;
   letter-spacing: 1px;
-  color: var(--abu-abu-terang); 
+  color: var(--hud-text);
 }
 
 #planet-modal .btn-close {
   background: none;
   border: none;
-  color: #9ca3af;
+  color: #a1a1aa;
   font-size: 1.5rem;
   cursor: pointer;
   transition: color 0.2s;
+  line-height: 1;
 }
 
 #planet-modal .btn-close:hover {
-  color: var(--abu-abu-gelap); /* Berubah merah saat hover */
+  color: #ef4444; /* Merah tegas saat hover */
 }
 
-/* Form Styles */
+/* Form Layouts */
 #planet-modal .form-group {
   display: flex;
   flex-direction: column;
-  margin-bottom: 12px;
+  margin-bottom: 16px;
 }
 
-#planet-modal .form-row,.form-grid-3 {
+/* Memperbaiki baris grid 2 kolom & 3 kolom */
+#planet-modal .form-row,
+#planet-modal .form-grid-2,
+#planet-modal .form-grid-3 {
   display: grid;
-  gap: 10px;
+  gap: 12px;
+  width: 100%;
 }
-#planet-modal .form-row {
+
+#planet-modal .form-row,
+#planet-modal .form-grid-2 {
   grid-template-columns: 1fr 1fr;
 }
+
 #planet-modal .form-grid-3 {
   grid-template-columns: 1fr 1fr 1fr;
 }
 
 #planet-modal label {
   font-size: 0.75rem;
-  color: #9ca3af; /* abuAbu */
-  margin-bottom: 4px;
+  color: #a1a1aa;
+  margin-bottom: 6px;
   text-transform: uppercase;
+  letter-spacing: 0.5px;
 }
 
 #planet-modal .section-label {
   display: block;
-  font-size: 0.7rem;
-  color: var(--putih-pudar); /* Warna emas untuk judul sub-kategori */
-  margin: 10px 0 6px 0;
-  border-left: 2px solid var(--putih-bintang);
-  padding-left: 5px;
+  font-size: 0.75rem;
+  color: var(--hud-text);
+  margin: 20px 0 10px 0;
+  border-left: 2px solid var(--biru); /* Aksen biru neon khas instrumen orbit */
+  padding-left: 8px;
+  text-transform: uppercase;
+  font-weight: bold;
 }
 
-/* Mendesain Input & Select bergaya terminal */
+/* Desain Input & Select Clean Style */
 #planet-modal input[type="text"],
 #planet-modal input[type="number"],
 #planet-modal select {
-  background: #050508;
-  border: 1px solid rgba(38, 38, 58, 0.8);
-  padding: 8px;
-  color: #ffffff;
-  border-radius: 4px;
+  width: 100%; /* Memastikan penuh secara aman */
+  background: var(--background-space);
+  border: 1px solid var(--abu-abu-gelap);
+  padding: 10px 12px;
+  color: var(--putih-silau);
+  border-radius: 6px;
   font-family: monospace;
-  font-size: 0.85rem;
+  font-size: 0.9rem;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
 }
 
 #planet-modal input:focus,
 #planet-modal select:focus {
   outline: none;
-  border-color: var(--abu-abu);
-  box-shadow: 0 4px 12px var(--perak);
-
+  border-color: var(--biru);
+  box-shadow: 0 0 8px var(--biru-deep-space);
 }
 
-#planet-modal .btn-subt {
+/* Menghilangkan panah spinner bawaan browser pada input number agar clean */
+#planet-modal input[type="number"]::-webkit-inner-spin-button,
+#planet-modal input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+#planet-modal input[type="number"] {
+  -moz-appearance: textfield;
+}
+
+/* Desain Tombol Submit Berdasarkan Perbaikan Kelas */
+#planet-modal .btn-submit {
   width: 100%;
-  background: linear-gradient(135deg, var(--abu-abu-gelap) 0%, var(--abu-abu-terang) 100%);
-  border: none;
-  padding: 12px;
-  color: var(--putih-silau);
+  background: transparent;
+  border: 2px solid var(--biru);
+  padding: 14px;
+  color: var(--biru);
   font-weight: bold;
   font-family: monospace;
-  border-radius: 4px;
-  margin-top: 15px;
+  border-radius: 6px;
+  margin-top: 20px;
   cursor: pointer;
   letter-spacing: 1px;
-  box-shadow: 0 4px 12px var(--perak);
   transition:
-    transform 0.1s,
-    opacity 0.2s;
+    background 0.2s,
+    color 0.2s,
+    transform 0.1s;
 }
 
-#planet-modal btn-submit:hover {
-  opacity: 0.9;
+#planet-modal .btn-submit:hover {
+  background: var(--biru);
+  color: var(--putih-silau);
+  box-shadow: 0 0 15px var(--planet-blue);
 }
-
 
 #planet-modal .btn-submit:active {
   transform: scale(0.98);
+}
+/* history modal  */
+
+/* Kotak Modal Popup */
+#history-container {
+  position: fixed;
+  top: 60px;
+  right: 2.5vw;
+  background-color: var(--biru-deep-space);
+  border: 1px solid var(--abu-abu-gelap);
+  border-radius: 8px;
+  width: 90%;
+  max-width: 480px;
+  max-height: 80vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 1.5px 5px var(--putih-pudar);
+  contain: content; /* Isolasi layout & render dari Canvas */
+  color: var(--hud-text);
+  font-family: monospace;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  transition: all 0.2s ease-in-out;
+}
+
+#history-container.hidden {
+  opacity: 0;
+  transform: translateY(-10px);
+  pointer-events: none;
+}
+
+#history-container .modal-header {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--abu-abu-gelap);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+#history-container .modal-header h2 {
+  margin: 0;
+  font-size: 10px;
+  color: var(--biru);
+}
+
+#history-container .btn-close {
+  background: none;
+  border: none;
+  color: var(--abu-abu-gelap);
+  font-size: 20px;
+  cursor: pointer;
+}
+
+/* Area Scrollable Log List */
+#history-container .modal-body {
+  padding: 12px;
+  overflow-y: auto;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Desain per-Item Log */
+#history-container .history-item {
+  background-color: #1e293b;
+  padding: 8px 12px;
+  border-radius: 4px;
+  font-size: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-left: 3px solid var(--biru);
+}
+
+#history-container .history-item.blackhole {
+  border-left-color: var(--merah);
+}
+#history-container .history-item.collision {
+  border-left-color: var(--oranye);
+}
+
+#history-container .history-time {
+  color: var(--abu-abu);
+  font-size: 10px;
+}
+
+#history-container .modal-footer {
+  padding: 10px 16px;
+  border-top: 1px solid var(--abu-abu-gelap);
+  text-align: right;
+}
+
+#history-container .btn-secondary {
+  background-color: var(--abu-abu-gelap);
+  color: var(--putih-tulang);
+  border: none;
+  padding: 6px 12px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 11px;
+}
+#history-container .btn-secondary:hover {
+  background-color: var(--abu-abu-gelap);
 }

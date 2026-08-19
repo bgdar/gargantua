@@ -1,31 +1,16 @@
-import type { DataInputPlanet } from "./interface";
+import type { DataInputPlanet } from "../interface";
+import { updatePlanetDeletedSelected } from "./update";
 
-export const popupKeys = () => {
-  const btnKeys = document.getElementById("btn-keys") as HTMLButtonElement;
-  const keysContainer = document.getElementById(
-    "keys-container",
-  ) as HTMLDivElement;
-
-  // Toggle class 'hidden' saat tombol Keys ditekan
-  btnKeys.addEventListener("click", (e) => {
-    e.stopPropagation(); // Mencegah event merembet ke canvas
-    keysContainer.classList.toggle("hidden");
-  });
-
-  // Otomatis tutup panel jika pengguna mengklik area luar panel/canvas
-  document.addEventListener("click", (e) => {
-    const target = e.target as HTMLElement;
-    if (!keysContainer.contains(target) && target !== btnKeys) {
-      keysContainer.classList.add("hidden");
-    }
-  });
-};
+// ppup di sini yang mengambang di tengah dan memiliki modal Overlay
 
 export const popupAddPlanet = (
   btnAddPlanet: HTMLButtonElement,
   modalPlanet: HTMLDivElement,
   btnCloseModal: HTMLButtonElement,
   planetForm: HTMLFormElement,
+
+  selectedDeletedPlanetTag: HTMLSelectElement,
+
   callbackAddPlanet: (data: DataInputPlanet) => void,
 ): void => {
   // Buka Modal saat Tombol "Add Planet" diklik
@@ -84,6 +69,9 @@ export const popupAddPlanet = (
 
     // Kirim data ke callback
     callbackAddPlanet(dataPlanetBaru);
+
+    // data planet baru kirim ke <selecte> deleted
+    updatePlanetDeletedSelected(selectedDeletedPlanetTag, dataPlanetBaru);
 
     // Bersihkan form & sembunyikan kembali pop-up setelah sukses
     planetForm.reset();

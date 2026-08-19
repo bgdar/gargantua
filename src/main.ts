@@ -1,18 +1,24 @@
 import "./css/style.css";
 import "./css/popup.css";
+
 import { Renderer } from "./ts/render";
 import {
-  addPlanetFromData,
-  helperSetColorProton,
-  helperTembakProton,
-  showGridKoordinat,
+  helperAddPlanetFromData,
+  helperGridColorSelect,
+  helperPhotonShooting,
+  helperPlanetDeletedSelect,
+  helperSetColorPhoton,
+  helperShowGridCoordinate,
 } from "./ts/helper";
 import {
+  actionGridColorSelect,
+  actionPlanetDeletedSelect,
   actionSetProtonColor,
-  actionTembakProton,
+  actionShootingProton,
   actionToggleShowGridkoordinat,
 } from "./ts/dom/action";
-import { popupKeys, popupAddPlanet } from "./ts/dom/popups";
+import { containerHistoryManager, containerKeys } from "./ts/dom/container";
+import { popupAddPlanet } from "./ts/dom/popups";
 
 document.addEventListener("DOMContentLoaded", () => {
   const canvas = document.querySelector("canvas") as HTMLCanvasElement;
@@ -21,61 +27,92 @@ document.addEventListener("DOMContentLoaded", () => {
   // Otomatis fokus ke canvas saat mouse masuk/diklik
   // canvas.addEventListener("click", () => canvas.focus());
 
-  // Ambil referensi elemen DOM
-  const btnAddPlanet = document.getElementById(
-    "add-planet",
-  ) as HTMLButtonElement;
-  const modalPlanet = document.getElementById("planet-modal") as HTMLDivElement;
-  const btnCloseModal = document.getElementById(
-    "close-modal",
-  ) as HTMLButtonElement;
-  const planetForm = document.getElementById("planet-form") as HTMLFormElement;
+  // Keys
+  const btnKeysTag = document.getElementById("btn-keys") as HTMLButtonElement;
 
-  /// action
-  const action = document.getElementById("action") as HTMLDivElement;
-  const btnShowGridkoordinat = action.querySelector(
-    "#btn-show-koordinat",
+  // planet
+  const planetCntTag = document.getElementById("planet-cnt") as HTMLDivElement;
+  const btnAddPlanetTag = planetCntTag.querySelector(
+    "#add-planet",
   ) as HTMLButtonElement;
-
-  const protonCnt = document.getElementById("proton-ctn") as HTMLDivElement;
-  const btnTembakProton = protonCnt?.querySelector(
-    "#tembak-proton",
-  ) as HTMLButtonElement;
-  const selectProtonColor = protonCnt?.querySelector(
-    "#proton-color",
+  const selectedDeletetPlanetTag = planetCntTag.querySelector(
+    "#deleted-planet",
   ) as HTMLSelectElement;
 
-  console.info(btnTembakProton, selectProtonColor);
+  const modalPlanetTag = document.getElementById(
+    "planet-modal",
+  ) as HTMLDivElement;
+  const btnCloseModalTag = document.getElementById(
+    "close-modal",
+  ) as HTMLButtonElement;
+  const planetFormTag = document.getElementById(
+    "planet-form",
+  ) as HTMLFormElement;
+
+  // history
+  // masukin sini aja
+  const btnHistoryTag = document.getElementById("history") as HTMLButtonElement;
+
+  /// action
+  const actionCntTag = document.getElementById("action-cnt") as HTMLDivElement;
+  const btnShowGridCoordinateTag = actionCntTag.querySelector(
+    "#btn-show-koordinat",
+  ) as HTMLButtonElement;
+  const selectedGridColorTag = actionCntTag.querySelector(
+    "#grid-color",
+  ) as HTMLSelectElement;
+
+  const photonCntTag = document.getElementById("photon-cnt") as HTMLDivElement;
+  const btnShootingProtonTag = photonCntTag.querySelector(
+    "#shoot-photon",
+  ) as HTMLButtonElement;
+  const selectProtonColorTag = photonCntTag.querySelector(
+    "#photon-color",
+  ) as HTMLSelectElement;
 
   if (ctx) {
-    const render = new Renderer(canvas, ctx);
+    // container type class
+    const containerHistory = new containerHistoryManager();
+
+    const render = new Renderer(canvas, ctx, containerHistory);
     render.loop();
 
     // --------- calback popop declar
-    const callbackAddPlanet = addPlanetFromData(render);
-    const callbackShowGridKoordinat = showGridKoordinat(render);
-    const callBackTembakProton = helperTembakProton(render);
-    const callbackSetColorProton = helperSetColorProton(render);
+    const callbackAddPlanet = helperAddPlanetFromData(render);
+    const callbackShowGridCoordinate = helperShowGridCoordinate(render);
+    const callBackShootingPhoton = helperPhotonShooting(render);
+    const callbackSetColorPhoton = helperSetColorPhoton(render);
+    const callbackPlanetDeletedSelect = helperPlanetDeletedSelect(render);
+    const callbackGridColorSelect = helperGridColorSelect(render);
 
     // --------- calback popop declar
 
     // --- popup section declar
     popupAddPlanet(
-      btnAddPlanet,
-      modalPlanet,
-      btnCloseModal,
-      planetForm,
+      btnAddPlanetTag,
+      modalPlanetTag,
+      btnCloseModalTag,
+      planetFormTag,
+      selectedDeletetPlanetTag, // butuh di sini untuk update data id planet ke tag deleted
       callbackAddPlanet,
     );
-    popupKeys();
+
+    containerKeys(btnKeysTag);
+    containerHistory.updateContainer(btnHistoryTag);
 
     // --- popup section declar
     actionToggleShowGridkoordinat(
-      btnShowGridkoordinat,
-      callbackShowGridKoordinat,
+      btnShowGridCoordinateTag,
+      callbackShowGridCoordinate,
     );
-    actionTembakProton(btnTembakProton, callBackTembakProton);
-    actionSetProtonColor(selectProtonColor, callbackSetColorProton);
+    actionGridColorSelect(selectedGridColorTag, callbackGridColorSelect);
+    actionShootingProton(btnShootingProtonTag, callBackShootingPhoton);
+    actionSetProtonColor(selectProtonColorTag, callbackSetColorPhoton);
+
+    actionPlanetDeletedSelect(
+      selectedDeletetPlanetTag,
+      callbackPlanetDeletedSelect,
+    );
 
     // bisa tambah 1 planet , otomatis masuk loop()
     // render.tambahPlanet(

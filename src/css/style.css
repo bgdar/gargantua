@@ -2,16 +2,13 @@
   /* ------------ Spesifik Warna Latar & Grid -------------- */
   --background-space: #050508;
   --grid: rgba(38, 38, 58, 0.45);
-
   /* ------------ Komponen Lubang Hitam (Singularity & Aura) -------------- */
   --blackhole-shadow: #000000;
   --blackhole-glow: #ff444414;
   /* Tetap tanpa alpha agar bisa dikombinasikan dengan opacity di CSS */
   --blackhole-ring-base: 255, 51, 51;
-
   /* ------------ Teks & Informasi Grafis -------------- */
   --hud-text: #d4d4d8;
-
   /* ------------ Objek Planet & Inti -------------- */
   --planet-blue: #3b82f6;
   --planet-red: #ef4444;
@@ -72,7 +69,9 @@
 }
 body {
   margin: 0;
-  padding: 0;
+  background-color: var(--abu-abu-gelap);
+  /* /* padding: 2px 0;  ganggu canvas  */
+
   box-sizing: border-box;
   overflow: hidden;
 }
@@ -85,7 +84,7 @@ body {
 main#container {
   width: 100vw;
   height: 100vh;
-
+  /* gap: 1px; gangu canvas */
   display: grid;
   /* Menentukan ukuran grid (2.5% - 95% - 2.5%) */
   grid-template-columns: 2.5% 95% 2.5%;
@@ -143,6 +142,102 @@ canvas:active {
   contain: layout style paint; /* Mengunci render UI hanya di dalam kotaknya sendiri */
 }
 
+/*---------- global tag  */
+
+button {
+  padding: 1.2rem;
+  background: var(--hitam-antariksa);
+  color: var(--hud-text);
+  font-family: monospace;
+  border: 2px solid var(--hitam-antariksa);
+  white-space: nowrap;
+  text-align: center;
+  cursor: pointer;
+  border: 3px solid var(--putih-pudar);
+  border-radius: 1rem;
+  transition: all 0.3s ease-in-out;
+  position: relative;
+}
+
+button:hover {
+  background: var(--perak);
+  color: var(--hitam-antariksa);
+
+  transform: scale(1.05);
+}
+
+button:active {
+  transform: scale(0.98);
+  box-shadow: 0 0 10px var(--abu-abu-terang);
+}
+
+select {
+  width: 100%;
+  max-width: 100%;
+  padding: 12px 16px;
+  font-family: monospace;
+  font-size: 1rem;
+  color: var(--hud-text);
+  background: linear-gradient(
+    135deg,
+    var(--hitam-antariksa) 0%,
+    var(--abu-abu-gelap) 100%
+  );
+  border: 2px solid var(--abu-abu-gelap);
+  border-radius: 8px;
+  outline: none;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  background-image: url("data:image/svg+xml;utf8,<svg fill='%2300ffff' height='24' viewBox='0 0 24 24' width='24' xmlns='http://w3.org'><path d='M7 10l5 5 5-5z'/></svg>");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 18px;
+  transition: all 0.3s ease;
+}
+
+select:hover {
+  border-color: var(--abu-abu-terang);
+  box-shadow:
+    0 0 20px var(--abu-abu-terang),
+    inset 0 0 12px var(--blackhole-shadow);
+}
+
+select:focus {
+  border-color: var(--biru);
+  box-shadow:
+    0 0 25px var(--biru-muda),
+    inset 0 0 15px var(--biru-neon);
+}
+
+select option {
+  color: var(--ungu-gelap);
+  background-color: var(--hitam-antariksa);
+  padding: 12px;
+  font-size: 0.95rem;
+}
+
+select option:hover,
+select option:focus,
+select option:checked {
+  color: var(--hud-text);
+  background: linear-gradient(
+    135deg,
+    var(--putih-tulang) 0%,
+    var(--putih-silau) 100%
+  );
+}
+
+/*---------- global tag  */
+canvas#center {
+  grid-area: center;
+  width: 100%;
+  overflow: hidden;
+  height: 100%;
+  display: block;
+}
+
 /*------------ untuk handle areanya di sini aja udah ----------- */
 
 div#top,
@@ -150,6 +245,20 @@ div#left,
 div#right,
 div#down {
   overflow: hidden;
+
+  /* semua propery punya  */
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+}
+
+div#top #planet-cnt,
+div#down #photon-cnt,
+div#down #action-cnt {
+  /* untuk sub element dari yg di atas  */
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
 }
 
 /* --------- Top -------- */
@@ -162,147 +271,21 @@ div#left {
   grid-area: left;
 }
 
-canvas#center {
-  grid-area: center;
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-
 div#right {
   grid-area: right;
 }
 
 div#down {
-  display: flex;
-  align-items: center;
-  justify-content: space-evenly;
   grid-area: down;
 }
-/*------------ untuk handle areanya di sini aja udah ----------- */
-
-div#top {
+div#down #foton-color {
   display: flex;
-  align-items: center;
-  justify-content: space-evenly;
-}
-
-div#right {
-  display: flex;
-  align-items: center;
+  gap: 5px;
   justify-content: center;
 }
+
+/*------------ untuk handle areanya di sini aja udah ----------- */
 
 div#down button#add {
   padding: 10px;
-}
-
-.modal-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
-  background-color: rgba(0, 0, 0, 0.7);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  z-index: 9999;
-  will-change: opacity;
-}
-
-/* Sembunyikan Modal */
-.modal-overlay.hidden {
-  display: none !important;
-}
-
-/* Kotak Modal Popup */
-.modal-content {
-  background-color: #0f172a;
-  border: 1px solid #334155;
-  border-radius: 8px;
-  width: 90%;
-  max-width: 480px;
-  max-height: 80vh;
-  display: flex;
-  flex-direction: column;
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
-  contain: content; /* Isolasi layout & render dari Canvas */
-  color: #f8fafc;
-  font-family: monospace;
-}
-
-.modal-header {
-  padding: 12px 16px;
-  border-bottom: 1px solid #334155;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.modal-header h2 {
-  margin: 0;
-  font-size: 15px;
-  color: #38bdf8;
-}
-
-.btn-close {
-  background: none;
-  border: none;
-  color: #94a3b8;
-  font-size: 20px;
-  cursor: pointer;
-}
-
-/* Area Scrollable Log List */
-.modal-body {
-  padding: 12px;
-  overflow-y: auto;
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-/* Desain per-Item Log */
-.history-item {
-  background-color: #1e293b;
-  padding: 8px 12px;
-  border-radius: 4px;
-  font-size: 12px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  border-left: 3px solid #3b82f6;
-}
-
-.history-item.blackhole {
-  border-left-color: #ef4444;
-}
-.history-item.collision {
-  border-left-color: #f59e0b;
-}
-
-.history-time {
-  color: #64748b;
-  font-size: 10px;
-}
-
-.modal-footer {
-  padding: 10px 16px;
-  border-top: 1px solid #334155;
-  text-align: right;
-}
-
-.btn-secondary {
-  background-color: #334155;
-  color: #f1f5f9;
-  border: none;
-  padding: 6px 12px;
-  border-radius: 4px;
-  cursor: pointer;
-  font-size: 11px;
-}
-.btn-secondary:hover {
-  background-color: #475569;
 }

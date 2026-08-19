@@ -30,3 +30,13 @@ export interface PartikelLedakan {
   life: number; // Bernilai 1.0 (baru lahir) sampai 0.0 (mati/pudar)
   decay: number; // Kecepatan memudar tiap frame
 }
+
+export interface LogHistoryItem {
+  id: string;
+  pesan: string;
+  waktu: string;
+  createdAt: number; // tymer
+  tipe: string; // cek by Lable : planets | asteroit |
+}
+
+

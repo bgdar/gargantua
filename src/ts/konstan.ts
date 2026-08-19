@@ -23,7 +23,7 @@ export const Konstanta = {
   },
 
   DT_PLANET: 0.002,
-  DT_PROTON: 0.008,
+  DT_PHOTON: 0.008,
   MAX_TRAIL: 300,
 
   COLLISION_THRESHOLD: 0.5, // ambang tabrakan Ateroid

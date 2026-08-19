@@ -1,16 +1,23 @@
 import { EngineSpacetime } from "./engineSpace";
 import { Kamera3D } from "./kamera";
-import { buatAsteroid, buatOrbit } from "./functions";
+import { buatAsteroid, buatOrbit } from "./utils";
 import type { PartikelLedakan, Vector2D, Vector3D } from "./interface";
 import { colors, Konstanta, LabelObjekMasa, ObjekMassa } from "./konstan";
+import type { containerHistoryManager } from "./dom/container";
 // import type { HistoryManager } from "./dom/history";
 
 export class Renderer {
   private kamera: Kamera3D;
   private engine: EngineSpacetime;
   private paused: boolean = false;
+
+  // Grid line
+  public grid_color: string = colors.grid;
   public is_grid_label: boolean = false;
-  public logPlanetMati: Array<{ pesan: string; waktu: number }> = [];
+
+  // log | sudah dengan history
+  // public logs: Array<{ pesan: string; waktu: number }> = [];
+
   private frame_count: number = 0;
   private riwayat_fps: number[] = [];
   private waktu_sebelumnya: number = performance.now();
@@ -19,18 +26,18 @@ export class Renderer {
 
   private blackhole: ObjekMassa;
   public planets: ObjekMassa[] = [];
-  // untuk proton rencanyana bisa di tembak banyak , cuman untuk sekarang masih discusi wkwk
-  // public protons: ObjekMassa[] = [];
+  // untuk photon rencanyana bisa di tembak banyak , cuman untuk sekarang masih discusi wkwk
+  // public photons: ObjekMassa[] = [];
 
   // Asterod
   private asteroidCounter: number = 1;
 
-  // PROTON 3D state
-  private proton_pos: Vector3D = { x: 0, y: 0, z: 0 };
-  private proton_vel: Vector3D = { x: 0, y: 0, z: 0 };
-  private proton_trail: Vector3D[] = [];
-  private proton_hidup: boolean = false;
-  public proton_curr_color: string = colors.kuning;
+  // photon 3D state
+  private photon_pos: Vector3D = { x: 0, y: 0, z: 0 };
+  private photon_vel: Vector3D = { x: 0, y: 0, z: 0 };
+  private photon_trail: Vector3D[] = [];
+  private photon_hidup: boolean = false;
+  public photon_curr_color: string = colors.kuning;
 
   // Input state
   private drag: boolean = false;
@@ -41,7 +48,7 @@ export class Renderer {
   constructor(
     private canvas: HTMLCanvasElement,
     private ctx: CanvasRenderingContext2D,
-    // private history : HistoryManager
+    private history: containerHistoryManager,
   ) {
     // Paskan ukuran canvas ke ukuran window layar penuh
     this.resizeCanvas();
@@ -74,7 +81,7 @@ export class Renderer {
         7.0,
         0.0,
         1.0,
-        8,
+        10,
         "#3b82f6",
       ),
     ); // Planet Biru (Di kanan, bergerak ke atas)
@@ -85,7 +92,7 @@ export class Renderer {
         -5.0,
         4.0,
         1.0,
-        5,
+        6,
         "#ef4444",
       ),
     ); // Planet Merah
@@ -96,7 +103,7 @@ export class Renderer {
         0.0,
         -8.0,
         3.0,
-        7,
+        12,
         "#22c55e",
       ),
     ); // Planet Hijau (Di bawah, bergerak ke kanan)
@@ -121,7 +128,7 @@ export class Renderer {
 
   /**
    * Mengubah koordinat piksel mouse layar menjadi rentang data spasial (-14 sampai 14)
-   * agar mekanisme penembakan proton akurat seperti pada batas sumbu Matplotlib asli.
+   * agar mekanisme penembakan photon akurat seperti pada batas sumbu Matplotlib asli.
    */
   private getMouseDataPos(e: MouseEvent): Vector2D {
     const rect = this.canvas.getBoundingClientRect();
@@ -149,10 +156,10 @@ export class Renderer {
       this.prev_x = dataPos.x;
       this.prev_y = dataPos.y;
 
-      // Klik kanan (button 2 di web) untuk menembak proton
-      if (e.button === 2 && !this.proton_hidup) {
+      // Klik kanan (button 2 di web) untuk menembak photon
+      if (e.button === 2 && !this.photon_hidup) {
         e.preventDefault();
-        this.tembak_proton(dataPos.x, dataPos.y);
+        this.tembak_photon(dataPos.x, dataPos.y);
       }
     });
 
@@ -201,8 +208,8 @@ export class Renderer {
         const cx = this.canvas.width / 2;
         const cy = this.canvas.height / 2;
         this.kamera = new Kamera3D(-35.0, 22.0, 16.0, cx, cy);
-      } else if (e.key.toLowerCase() === "p" && !this.proton_hidup) {
-        this.tembak_proton(0.0, 0.0);
+      } else if (e.key.toLowerCase() === "p" && !this.photon_hidup) {
+        this.tembak_photon(0.0, 0.0);
       } else if (e.key == "1") {
         this.lepaskanAsteroid();
       } else if (e.key === " ") {
@@ -210,26 +217,26 @@ export class Renderer {
         this.paused = !this.paused;
       }
 
-      // Kendali manuver roket/proton 3D
-      if (this.proton_hidup) {
+      // Kendali manuver roket/photon 3D
+      if (this.photon_hidup) {
         switch (e.key.toLowerCase()) {
           case "w":
-            this.proton_vel.y += 0.06;
+            this.photon_vel.y += 0.06;
             break;
           case "s":
-            this.proton_vel.y -= 0.06;
+            this.photon_vel.y -= 0.06;
             break;
           case "a":
-            this.proton_vel.x -= 0.06;
+            this.photon_vel.x -= 0.06;
             break;
           case "d":
-            this.proton_vel.x += 0.06;
+            this.photon_vel.x += 0.06;
             break;
           case "shift":
-            this.proton_vel.z += 0.04;
+            this.photon_vel.z += 0.04;
             break;
           case "control":
-            this.proton_vel.z -= 0.04;
+            this.photon_vel.z -= 0.04;
             break;
         }
       }
@@ -256,10 +263,14 @@ export class Renderer {
         if (rMag <= Konstanta.EVENT_HORIZON) {
           console.log(`Planet ${obj.name} terhisap masuk ke Event Horizon!`);
 
-          this.logPlanetMati.push({
-            pesan: `💀 ${obj.name.toUpperCase()}  terhisap`,
-            waktu: Date.now(),
-          });
+          // this.logPlanetMati.push({
+          //   pesan: ,
+          //   waktu: Date.now(),
+          // });
+          this.history.tambahLog(
+            `💀 ${obj.name.toUpperCase()} terhisap`,
+            obj.label,
+          );
 
           // Hapus dari array engine
           this.engine.objek_massa.splice(i, 1);
@@ -308,10 +319,14 @@ export class Renderer {
             // Picu Ledakan di titik tabrakan
             this.buatLedakan(objA.posisi.x, objA.posisi.y, hitZ, objA.warna);
 
-            this.logPlanetMati.push({
-              pesan: `💥 ${objA.name} menabrak ${objB.name.toUpperCase()}`,
-              waktu: Date.now(),
-            });
+            // this.logs.push({
+            //   pesan: `💥 ${objA.name} menabrak ${objB.name.toUpperCase()}`,
+            //   waktu: Date.now(),
+            // });
+            this.history.tambahLog(
+              `💥 ${objA.name} menabrak ${objB.name.toUpperCase()}`,
+              objA.label,
+            );
 
             // Hapus objek A yang hancur akibat tabrakan
             this.engine.objek_massa.splice(i, 1);
@@ -346,11 +361,11 @@ export class Renderer {
     }
   }
 
-  public tembak_proton(target_x: number = 0.0, target_y: number = 0.0): void {
+  public tembak_photon(target_x: number = 0.0, target_y: number = 0.0): void {
     const start_x = -12.0;
     const start_y = Math.max(-7.0, Math.min(7.0, target_y));
     const start_z = 0.0;
-    this.proton_pos = { x: start_x, y: start_y, z: start_z };
+    this.photon_pos = { x: start_x, y: start_y, z: start_z };
 
     const dx = target_x - start_x;
     const dy = target_y - start_y;
@@ -363,44 +378,44 @@ export class Renderer {
     }
 
     const speed = 0.18;
-    this.proton_vel = {
+    this.photon_vel = {
       x: arah.x * speed,
       y: arah.y * speed,
       z: arah.z * speed,
     };
-    this.proton_trail = [{ ...this.proton_pos }];
-    this.proton_hidup = true;
+    this.photon_trail = [{ ...this.photon_pos }];
+    this.photon_hidup = true;
   }
 
-  private update_proton(): void {
-    if (!this.proton_hidup) return;
+  private update_photon(): void {
+    if (!this.photon_hidup) return;
 
-    const force = this.engine.gravity_force_3d(this.proton_pos);
-    this.proton_vel.x += force.x * Konstanta.DT_PROTON;
-    this.proton_vel.y += force.y * Konstanta.DT_PROTON;
-    this.proton_vel.z += force.z * Konstanta.DT_PROTON;
+    const force = this.engine.gravity_force_3d(this.photon_pos);
+    this.photon_vel.x += force.x * Konstanta.DT_PHOTON;
+    this.photon_vel.y += force.y * Konstanta.DT_PHOTON;
+    this.photon_vel.z += force.z * Konstanta.DT_PHOTON;
 
-    this.proton_pos.x += this.proton_vel.x;
-    this.proton_pos.y += this.proton_vel.y;
-    this.proton_pos.z += this.proton_vel.z;
+    this.photon_pos.x += this.photon_vel.x;
+    this.photon_pos.y += this.photon_vel.y;
+    this.photon_pos.z += this.photon_vel.z;
 
-    this.proton_trail.push({ ...this.proton_pos });
-    if (this.proton_trail.length > 220) {
-      this.proton_trail.shift();
+    this.photon_trail.push({ ...this.photon_pos });
+    if (this.photon_trail.length > 220) {
+      this.photon_trail.shift();
     }
 
-    const dx = this.proton_pos.x - this.blackhole.posisi.x;
-    const dy = this.proton_pos.y - this.blackhole.posisi.y;
+    const dx = this.photon_pos.x - this.blackhole.posisi.x;
+    const dy = this.photon_pos.y - this.blackhole.posisi.y;
     const jarak_bh = Math.sqrt(dx * dx + dy * dy);
 
     // Hancur jika menabrak singularity atau terbang terlalu jauh ke luar angkasa
     const totalDist = Math.sqrt(
-      this.proton_pos.x * this.proton_pos.x +
-        this.proton_pos.y * this.proton_pos.y +
-        this.proton_pos.z * this.proton_pos.z,
+      this.photon_pos.x * this.photon_pos.x +
+        this.photon_pos.y * this.photon_pos.y +
+        this.photon_pos.z * this.photon_pos.z,
     );
     if (jarak_bh < 1.5 || totalDist > 25) {
-      this.proton_hidup = false;
+      this.photon_hidup = false;
     }
   }
 
@@ -459,7 +474,7 @@ export class Renderer {
   private render_grid(): void {
     const gridData = this.engine.generate_grid();
 
-    this.ctx.strokeStyle = colors.abuAbuTerang;
+    this.ctx.strokeStyle = this.grid_color;
     this.ctx.lineWidth = 0.6;
 
     for (const line of gridData) {
@@ -539,7 +554,7 @@ export class Renderer {
     this.ctx.beginPath();
     this.ctx.arc(center2D.x, center2D.y, rInti * 2.5, 0, Math.PI * 2);
     this.ctx.fillStyle = glowGrad;
-    this.ctx.fill(); // lensing effect (cincin foton relativistik)
+    this.ctx.fill(); // lensing effect (cincin photon relativistik)
     // inti singularity (black hole shadow)
     // Diletakkan paling atas untuk menutup pusat cahaya, menciptakan siluet bola hitam sempurna
     this.ctx.beginPath();
@@ -594,7 +609,7 @@ export class Renderer {
 
       // Gambar Nama Planet di Atas Planet
       this.ctx.font = "bold 11px sans-serif";
-      this.ctx.fillStyle = "#ffffff";
+      this.ctx.fillStyle = colors.putihSilau;
       this.ctx.textAlign = "center";
       this.ctx.textBaseline = "bottom";
 
@@ -637,17 +652,17 @@ export class Renderer {
       this.ctx.restore();
     }
   }
-  private render_proton(): void {
-    if (!this.proton_hidup) return;
+  private render_photon(): void {
+    if (!this.photon_hidup) return;
 
-    // Draw Lintasan Proton 3D
-    if (this.proton_trail.length > 2) {
+    // Draw Lintasan photon 3D
+    if (this.photon_trail.length > 2) {
       this.ctx.beginPath();
-      const startTrail = this.kamera.proyeksi(this.proton_trail[0]);
+      const startTrail = this.kamera.proyeksi(this.photon_trail[0]);
       this.ctx.moveTo(startTrail.x, startTrail.y);
 
-      for (let i = 1; i < this.proton_trail.length; i++) {
-        const pt = this.kamera.proyeksi(this.proton_trail[i]);
+      for (let i = 1; i < this.photon_trail.length; i++) {
+        const pt = this.kamera.proyeksi(this.photon_trail[i]);
         this.ctx.lineTo(pt.x, pt.y);
       }
       this.ctx.strokeStyle = colors.kuningBintang; // default
@@ -657,11 +672,11 @@ export class Renderer {
       this.ctx.globalAlpha = 1.0;
     }
 
-    // Draw Partikel Proton
-    const screenPos = this.kamera.proyeksi(this.proton_pos);
+    // Draw Partikel photon
+    const screenPos = this.kamera.proyeksi(this.photon_pos);
     this.ctx.beginPath();
     this.ctx.arc(screenPos.x, screenPos.y, 2.5, 0, Math.PI * 2);
-    this.ctx.fillStyle = this.proton_curr_color;
+    this.ctx.fillStyle = this.photon_curr_color;
     this.ctx.fill();
   }
 
@@ -673,7 +688,7 @@ export class Renderer {
       ? total / this.riwayat_fps.length
       : 0;
     const energi = this.engine.total_energi();
-    const status = this.proton_hidup ? "HIDUP" : "MATI";
+    const status = this.photon_hidup ? "HIDUP" : "MATI";
 
     // render hud utama (sebelah kiri atas)
     this.ctx.fillStyle = colors.putihPudar;
@@ -682,9 +697,9 @@ export class Renderer {
     this.ctx.textBaseline = "top";
 
     const lines = [
-      `Az:${this.kamera.azimuth.toFixed(0)} El:${this.kamera.elevasi.toFixed(0)} Z:${this.kamera.jarak.toFixed(1)}`,
+      `Azimuth:${this.kamera.azimuth.toFixed(0)} Elevasi:${this.kamera.elevasi.toFixed(0)} Z:${this.kamera.jarak.toFixed(1)}`,
       `FPS:${rata_fps.toFixed(0)} Planet:${this.planets.length}`,
-      `Proton ${status} (${this.proton_pos.x.toFixed(1)},${this.proton_pos.y.toFixed(1)},${this.proton_pos.z.toFixed(1)})`,
+      `photon ${status} (${this.photon_pos.x.toFixed(1)},${this.photon_pos.y.toFixed(1)},${this.photon_pos.z.toFixed(1)})`,
       `KE:${energi.kinetic.toFixed(1)} PE:${energi.potential.toFixed(1)} TE:${energi.total.toFixed(1)}`,
     ];
 
@@ -702,18 +717,19 @@ export class Renderer {
     const sekarang = Date.now();
     const DURASI_TAMPIL_MS = 4000;
     // Bersihkan log yang sudah lewat durasi
-    this.logPlanetMati = this.logPlanetMati.filter(
-      (log) => sekarang - log.waktu < DURASI_TAMPIL_MS,
-    );
+    // this.history.historyList = this.history.historyList.filter(
+    //   (log) => sekarang - log.waktu < DURASI_TAMPIL_MS,
+    // );
+    const log = this.history.getNewLog();
 
-    if (this.logPlanetMati.length > 0) {
-      this.ctx.textAlign = "right"; // Set rata kanan khusus untuk panel kanan
-      let rightY = 20;
+    if (log && log.createdAt) {
+      const sisaWaktu = DURASI_TAMPIL_MS - (sekarang - log.createdAt);
 
-      for (const log of this.logPlanetMati) {
-        const sisaWaktu = DURASI_TAMPIL_MS - (sekarang - log.waktu);
+      // Hanya render jika belum lewat 4 detik (Tanpa menghapus isi array)
+      if (sisaWaktu > 0) {
+        this.ctx.textAlign = "right";
+        let rightY = 20;
 
-        // Efek Fade-Out (mengarahkan transparansi pada 1 detik terakhir)
         const alpha = Math.min(1, sisaWaktu / 1000);
 
         this.ctx.fillStyle = `rgba(239, 68, 68, ${alpha})`;
@@ -738,7 +754,7 @@ export class Renderer {
     if (!this.paused) {
       this.frame_count++;
       this.update_physics();
-      this.update_proton();
+      this.update_photon();
     }
 
     // Clear background canvas ke warna gelap ruang angkasa asli
@@ -750,7 +766,7 @@ export class Renderer {
     this.render_blackhole();
     this.render_planets();
     this.render_particles();
-    this.render_proton();
+    this.render_photon();
     this.render_hud();
 
     if (dt > 0) {
@@ -775,15 +791,29 @@ export class Renderer {
     }
   }
 
-  // Tambah Proton / Tembakan Baru
-  // public tambahProton(proton: ObjekMassa): void {
-  //   this.protons.push(proton);
+  /*
+   * deleted spesifik planet
+   */
+  public deletedPlanet(planet_name: String): void {
+    this.planets = this.planets.filter(
+      (p) => p.name.toLowerCase() !== planet_name,
+    );
+
+    // bersihkan di objeck masa juga
+    this.engine.objek_massa = this.engine.objek_massa.filter(
+      (obj) => obj.name.toLowerCase() !== planet_name,
+    );
+  }
+
+  // Tambah photon / Tembakan Baru
+  // public tambahphoton(photon: ObjekMassa): void {
+  //   this.photons.push(photon);
   // }
 
   // Hapus Semua Planet (Reset)
   public resetSimulasi(): void {
     this.planets = [];
-    // this.protons = [];
+    // this.photons = [];
     // Sisakan hanya Black Hole di dalam engine
     this.engine.objek_massa = [this.blackhole];
   }

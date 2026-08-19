@@ -1,4 +1,4 @@
-import { linspace } from "./functions";
+import { linspace } from "./utils";
 import { Konstanta } from "./konstan";
 import { ObjekMassa } from "./konstan";
 import type { Vector3D, Vector2D } from "./interface";
